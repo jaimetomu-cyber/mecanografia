@@ -271,6 +271,62 @@
             transform: scale(1.1);
             color: white;
         }
+
+        /* --- LECTURA Y GRAMÁTICA --- */
+        .lect-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 15px; }
+        .lect-tab {
+            font-family: inherit; font-size: 0.95rem; font-weight: bold;
+            padding: 8px 12px; border: 3px solid #7e57c2; border-radius: 12px;
+            background: #ede7f6; color: #4527a0; cursor: pointer;
+        }
+        .lect-tab:hover { background: #d1c4e9; }
+        .lect-tab.activo { background: #7e57c2; color: white; }
+        .lect-pregunta { font-size: 1.6rem; color: #4527a0; font-weight: bold; margin: 10px 0; }
+        .lect-dibujo { font-size: 5.5rem; line-height: 1.2; margin: 5px 0 10px; }
+        .lect-palabra { font-size: 3rem; font-weight: bold; color: #d32f2f; letter-spacing: 4px; margin: 10px 0 15px; }
+        .hueco {
+            display: inline-block; min-width: 55px; padding: 0 6px;
+            border-bottom: 5px solid #333; color: #9e9e9e; margin: 0 3px;
+        }
+        .hueco.relleno { color: #2e7d32; border-color: #2e7d32; }
+        .lect-pista { font-size: 2.2rem; letter-spacing: 6px; color: #777; margin-bottom: 10px; }
+        .lect-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 10px 0; }
+        .lect-op {
+            font-family: inherit; font-size: 1.7rem; font-weight: bold;
+            padding: 10px 22px; border: 4px solid #7e57c2; border-radius: 15px;
+            background: #f3e5f5; color: #333; cursor: pointer; transition: transform 0.1s;
+        }
+        .lect-op:hover { transform: scale(1.06); }
+        .lect-op.ok { background: #c8e6c9; border-color: #388e3c; }
+        .lect-op.mal { background: #ffcdd2; border-color: #c62828; animation: vibrar 0.3s ease; }
+        .lect-op.usada { opacity: 0.3; cursor: default; }
+        .lect-texto {
+            font-size: 1.7rem; line-height: 1.6; text-align: left;
+            background: #fff8e1; border: 3px solid #ffb300; border-radius: 15px; padding: 15px 20px;
+        }
+        .frase-construida {
+            min-height: 55px; font-size: 1.8rem; font-weight: bold; color: #333;
+            border: 4px dashed #aaa; border-radius: 15px; padding: 10px; margin: 10px 0;
+        }
+        .frase-construida.ok { border-color: #388e3c; background: #e8f5e9; }
+        .une-zona { position: relative; display: flex; justify-content: space-between; max-width: 460px; margin: 10px auto; }
+        .une-col { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
+        #une-lineas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+        .une-item {
+            font-family: inherit; font-weight: bold; cursor: pointer; background: white;
+            border: 4px solid #90a4ae; border-radius: 15px; transition: transform 0.1s;
+        }
+        .une-palabra { font-size: 1.5rem; padding: 12px 18px; min-width: 150px; }
+        .une-dibujo { font-size: 2.6rem; padding: 2px 18px; }
+        .une-item:hover { transform: scale(1.05); }
+        .une-item.sel { border-color: #ff9800; background: #fff3e0; transform: scale(1.08); }
+        .une-item.hecho { background: #f1f8e9; cursor: default; }
+        .une-item.mal { animation: vibrar 0.3s ease; border-color: #c62828; }
+        .lect-grupo { margin-bottom: 6px; }
+        .lect-grupo-titulo { font-size: 0.9rem; color: #4527a0; font-weight: bold; margin-bottom: 4px; }
+        .lect-grupo .lect-tabs { margin-bottom: 6px; }
+        .lect-op.grande { font-size: 3.4rem; padding: 6px 22px; }
+        .lect-frase { font-size: 2rem; font-weight: bold; color: #333; margin: 10px 0 15px; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -292,6 +348,7 @@
         <button class="menu-btn" onclick="mostrarSeccion('numeros')">🔢 Números</button>
         <button class="menu-btn" onclick="mostrarSeccion('completar')">📝 Palabras</button>
         <button class="menu-btn" onclick="mostrarSeccion('matematicas')">🧮 Cuentas</button>
+        <button class="menu-btn" style="background-color: #7e57c2;" onclick="mostrarSeccion('lectura')">📖 Lectura</button>
         <button class="menu-btn" style="background-color: #e91e63;" onclick="mostrarSeccion('dibujo')">🎨 Dibujo Libre</button>
         <button class="menu-btn" style="background-color: #9c27b0;" onclick="mostrarSeccion('colorear')">🖍️ Colorear</button>
         <button class="menu-btn" style="background-color: #00bcd4;" onclick="mostrarSeccion('juegos')">🎮 Juegos</button>
@@ -334,6 +391,14 @@
         <div id="operacion-mostrar" class="palabra-objetivo">2 + 2 =</div>
         <input type="number" id="input-matematicas" autocomplete="off" placeholder="?">
         <div id="mensaje-matematicas" class="mensaje-exito"></div>
+    </div>
+
+    <div id="lectura" class="seccion">
+        <h2>Lectura y Gramática 📖</h2>
+        <div id="lect-menu"></div>
+        <div class="progreso-texto">⭐ Estrellas: <span id="lect-estrellas">0</span> <span id="lect-trofeos"></span></div>
+        <div id="lect-zona"></div>
+        <div id="mensaje-lectura" class="mensaje-exito"></div>
     </div>
 
     <div id="dibujo" class="seccion">
@@ -738,6 +803,11 @@
             if(id === 'completar') document.getElementById('input-palabra').focus();
             if(id === 'matematicas') document.getElementById('input-matematicas').focus();
             if(id === 'iniciacion' || id === 'numeros') document.body.focus();
+            if(id === 'lectura') {
+                dibujarLineasUne();
+                let inp = document.getElementById('lect-input');
+                if (inp) inp.focus();
+            }
         }
 
         function quitarTildes(texto) {
@@ -1073,8 +1143,799 @@
             }, {passive: false});
         });
 
+        // --- 7. LECTURA Y GRAMÁTICA (1º DE PRIMARIA) ---
+        // e = dibujo, p = palabra, s = sílabas, a = artículo, pl = plural
+        const vocabLectura = [
+            {e:'🐱', p:'GATO', s:'GA-TO', a:'EL', pl:'GATOS'},
+            {e:'🐶', p:'PERRO', s:'PE-RRO', a:'EL', pl:'PERROS'},
+            {e:'🐭', p:'RATÓN', s:'RA-TÓN', a:'EL', pl:'RATONES'},
+            {e:'🐸', p:'RANA', s:'RA-NA', a:'LA', pl:'RANAS'},
+            {e:'🐮', p:'VACA', s:'VA-CA', a:'LA', pl:'VACAS'},
+            {e:'🐷', p:'CERDO', s:'CER-DO', a:'EL', pl:'CERDOS'},
+            {e:'🐰', p:'CONEJO', s:'CO-NE-JO', a:'EL', pl:'CONEJOS'},
+            {e:'🦁', p:'LEÓN', s:'LE-ÓN', a:'EL', pl:'LEONES'},
+            {e:'🐻', p:'OSO', s:'O-SO', a:'EL', pl:'OSOS'},
+            {e:'🐵', p:'MONO', s:'MO-NO', a:'EL', pl:'MONOS'},
+            {e:'🦆', p:'PATO', s:'PA-TO', a:'EL', pl:'PATOS'},
+            {e:'🐟', p:'PEZ', s:'PEZ', a:'EL', pl:'PECES'},
+            {e:'🐢', p:'TORTUGA', s:'TOR-TU-GA', a:'LA', pl:'TORTUGAS'},
+            {e:'🦋', p:'MARIPOSA', s:'MA-RI-PO-SA', a:'LA', pl:'MARIPOSAS'},
+            {e:'🐝', p:'ABEJA', s:'A-BE-JA', a:'LA', pl:'ABEJAS'},
+            {e:'🐌', p:'CARACOL', s:'CA-RA-COL', a:'EL', pl:'CARACOLES'},
+            {e:'🐘', p:'ELEFANTE', s:'E-LE-FAN-TE', a:'EL', pl:'ELEFANTES'},
+            {e:'🦒', p:'JIRAFA', s:'JI-RA-FA', a:'LA', pl:'JIRAFAS'},
+            {e:'🐔', p:'GALLINA', s:'GA-LLI-NA', a:'LA', pl:'GALLINAS'},
+            {e:'🦉', p:'BÚHO', s:'BÚ-HO', a:'EL', pl:'BÚHOS'},
+            {e:'🍎', p:'MANZANA', s:'MAN-ZA-NA', a:'LA', pl:'MANZANAS'},
+            {e:'🍌', p:'PLÁTANO', s:'PLÁ-TA-NO', a:'EL', pl:'PLÁTANOS'},
+            {e:'🍐', p:'PERA', s:'PE-RA', a:'LA', pl:'PERAS'},
+            {e:'🍇', p:'UVA', s:'U-VA', a:'LA', pl:'UVAS'},
+            {e:'🍓', p:'FRESA', s:'FRE-SA', a:'LA', pl:'FRESAS'},
+            {e:'🍉', p:'SANDÍA', s:'SAN-DÍ-A', a:'LA', pl:'SANDÍAS'},
+            {e:'🍋', p:'LIMÓN', s:'LI-MÓN', a:'EL', pl:'LIMONES'},
+            {e:'🥕', p:'ZANAHORIA', s:'ZA-NA-HO-RIA', a:'LA', pl:'ZANAHORIAS'},
+            {e:'🍅', p:'TOMATE', s:'TO-MA-TE', a:'EL', pl:'TOMATES'},
+            {e:'🧀', p:'QUESO', s:'QUE-SO', a:'EL', pl:'QUESOS'},
+            {e:'🍞', p:'PAN', s:'PAN', a:'EL', pl:'PANES'},
+            {e:'🥚', p:'HUEVO', s:'HUE-VO', a:'EL', pl:'HUEVOS'},
+            {e:'🍦', p:'HELADO', s:'HE-LA-DO', a:'EL', pl:'HELADOS'},
+            {e:'🎂', p:'TARTA', s:'TAR-TA', a:'LA', pl:'TARTAS'},
+            {e:'☀️', p:'SOL', s:'SOL', a:'EL', pl:'SOLES'},
+            {e:'🌙', p:'LUNA', s:'LU-NA', a:'LA', pl:'LUNAS'},
+            {e:'⭐', p:'ESTRELLA', s:'ES-TRE-LLA', a:'LA', pl:'ESTRELLAS'},
+            {e:'🌸', p:'FLOR', s:'FLOR', a:'LA', pl:'FLORES'},
+            {e:'🌳', p:'ÁRBOL', s:'ÁR-BOL', a:'EL', pl:'ÁRBOLES'},
+            {e:'☁️', p:'NUBE', s:'NU-BE', a:'LA', pl:'NUBES'},
+            {e:'🏠', p:'CASA', s:'CA-SA', a:'LA', pl:'CASAS'},
+            {e:'🚗', p:'COCHE', s:'CO-CHE', a:'EL', pl:'COCHES'},
+            {e:'🚂', p:'TREN', s:'TREN', a:'EL', pl:'TRENES'},
+            {e:'✈️', p:'AVIÓN', s:'A-VIÓN', a:'EL', pl:'AVIONES'},
+            {e:'⛵', p:'BARCO', s:'BAR-CO', a:'EL', pl:'BARCOS'},
+            {e:'🚲', p:'BICI', s:'BI-CI', a:'LA', pl:'BICIS'},
+            {e:'⚽', p:'PELOTA', s:'PE-LO-TA', a:'LA', pl:'PELOTAS'},
+            {e:'🎈', p:'GLOBO', s:'GLO-BO', a:'EL', pl:'GLOBOS'},
+            {e:'📕', p:'LIBRO', s:'LI-BRO', a:'EL', pl:'LIBROS'},
+            {e:'✏️', p:'LÁPIZ', s:'LÁ-PIZ', a:'EL', pl:'LÁPICES'},
+            {e:'🔑', p:'LLAVE', s:'LLA-VE', a:'LA', pl:'LLAVES'},
+            {e:'👞', p:'ZAPATO', s:'ZA-PA-TO', a:'EL', pl:'ZAPATOS'},
+            {e:'🪑', p:'SILLA', s:'SI-LLA', a:'LA', pl:'SILLAS'},
+            {e:'🛏️', p:'CAMA', s:'CA-MA', a:'LA', pl:'CAMAS'},
+            {e:'✋', p:'MANO', s:'MA-NO', a:'LA', pl:'MANOS'},
+            {e:'👃', p:'NARIZ', s:'NA-RIZ', a:'LA', pl:'NARICES'},
+            {e:'🦷', p:'DIENTE', s:'DIEN-TE', a:'EL', pl:'DIENTES'},
+            {e:'⏰', p:'RELOJ', s:'RE-LOJ', a:'EL', pl:'RELOJES'},
+            {e:'🎁', p:'REGALO', s:'RE-GA-LO', a:'EL', pl:'REGALOS'},
+            {e:'👑', p:'CORONA', s:'CO-RO-NA', a:'LA', pl:'CORONAS'},
+            {e:'🐴', p:'CABALLO', s:'CA-BA-LLO', a:'EL', pl:'CABALLOS'},
+            {e:'🐑', p:'OVEJA', s:'O-VE-JA', a:'LA', pl:'OVEJAS'},
+            {e:'🐦', p:'PÁJARO', s:'PÁ-JA-RO', a:'EL', pl:'PÁJAROS'},
+            {e:'🦈', p:'TIBURÓN', s:'TI-BU-RÓN', a:'EL', pl:'TIBURONES'},
+            {e:'🐙', p:'PULPO', s:'PUL-PO', a:'EL', pl:'PULPOS'},
+            {e:'🦀', p:'CANGREJO', s:'CAN-GRE-JO', a:'EL', pl:'CANGREJOS'},
+            {e:'🐍', p:'SERPIENTE', s:'SER-PIEN-TE', a:'LA', pl:'SERPIENTES'},
+            {e:'🐊', p:'COCODRILO', s:'CO-CO-DRI-LO', a:'EL', pl:'COCODRILOS'},
+            {e:'🐼', p:'PANDA', s:'PAN-DA', a:'EL', pl:'PANDAS'},
+            {e:'🦓', p:'CEBRA', s:'CE-BRA', a:'LA', pl:'CEBRAS'},
+            {e:'🐜', p:'HORMIGA', s:'HOR-MI-GA', a:'LA', pl:'HORMIGAS'},
+            {e:'🕷️', p:'ARAÑA', s:'A-RA-ÑA', a:'LA', pl:'ARAÑAS'},
+            {e:'🐞', p:'MARIQUITA', s:'MA-RI-QUI-TA', a:'LA', pl:'MARIQUITAS'},
+            {e:'🦊', p:'ZORRO', s:'ZO-RRO', a:'EL', pl:'ZORROS'},
+            {e:'🐺', p:'LOBO', s:'LO-BO', a:'EL', pl:'LOBOS'},
+            {e:'🐧', p:'PINGÜINO', s:'PIN-GÜI-NO', a:'EL', pl:'PINGÜINOS'},
+            {e:'🐛', p:'GUSANO', s:'GU-SA-NO', a:'EL', pl:'GUSANOS'},
+            {e:'🐬', p:'DELFÍN', s:'DEL-FÍN', a:'EL', pl:'DELFINES'},
+            {e:'🦄', p:'UNICORNIO', s:'U-NI-COR-NIO', a:'EL', pl:'UNICORNIOS'},
+            {e:'🦖', p:'DINOSAURIO', s:'DI-NO-SAU-RIO', a:'EL', pl:'DINOSAURIOS'},
+            {e:'🍊', p:'NARANJA', s:'NA-RAN-JA', a:'LA', pl:'NARANJAS'},
+            {e:'🍒', p:'CEREZA', s:'CE-RE-ZA', a:'LA', pl:'CEREZAS'},
+            {e:'🍍', p:'PIÑA', s:'PI-ÑA', a:'LA', pl:'PIÑAS'},
+            {e:'🥔', p:'PATATA', s:'PA-TA-TA', a:'LA', pl:'PATATAS'},
+            {e:'🍕', p:'PIZZA', s:'PIZ-ZA', a:'LA', pl:'PIZZAS'},
+            {e:'🍔', p:'HAMBURGUESA', s:'HAM-BUR-GUE-SA', a:'LA', pl:'HAMBURGUESAS'},
+            {e:'🍪', p:'GALLETA', s:'GA-LLE-TA', a:'LA', pl:'GALLETAS'},
+            {e:'🍫', p:'CHOCOLATE', s:'CHO-CO-LA-TE', a:'EL', pl:'CHOCOLATES'},
+            {e:'🌧️', p:'LLUVIA', s:'LLU-VIA', a:'LA', pl:'LLUVIAS'},
+            {e:'🔥', p:'FUEGO', s:'FUE-GO', a:'EL', pl:'FUEGOS'},
+            {e:'🌋', p:'VOLCÁN', s:'VOL-CÁN', a:'EL', pl:'VOLCANES'},
+            {e:'🌊', p:'OLA', s:'O-LA', a:'LA', pl:'OLAS'},
+            {e:'🏰', p:'CASTILLO', s:'CAS-TI-LLO', a:'EL', pl:'CASTILLOS'},
+            {e:'🚌', p:'AUTOBÚS', s:'AU-TO-BÚS', a:'EL', pl:'AUTOBUSES'},
+            {e:'🚁', p:'HELICÓPTERO', s:'HE-LI-CÓP-TE-RO', a:'EL', pl:'HELICÓPTEROS'},
+            {e:'🚀', p:'COHETE', s:'CO-HE-TE', a:'EL', pl:'COHETES'},
+            {e:'🎸', p:'GUITARRA', s:'GUI-TA-RRA', a:'LA', pl:'GUITARRAS'},
+            {e:'🥁', p:'TAMBOR', s:'TAM-BOR', a:'EL', pl:'TAMBORES'},
+            {e:'🎹', p:'PIANO', s:'PIA-NO', a:'EL', pl:'PIANOS'},
+            {e:'🎺', p:'TROMPETA', s:'TROM-PE-TA', a:'LA', pl:'TROMPETAS'},
+            {e:'💡', p:'BOMBILLA', s:'BOM-BI-LLA', a:'LA', pl:'BOMBILLAS'},
+            {e:'🪁', p:'COMETA', s:'CO-ME-TA', a:'LA', pl:'COMETAS'},
+            {e:'🎒', p:'MOCHILA', s:'MO-CHI-LA', a:'LA', pl:'MOCHILAS'},
+            {e:'🧢', p:'GORRA', s:'GO-RRA', a:'LA', pl:'GORRAS'},
+            {e:'🧦', p:'CALCETÍN', s:'CAL-CE-TÍN', a:'EL', pl:'CALCETINES'},
+            {e:'👕', p:'CAMISETA', s:'CA-MI-SE-TA', a:'LA', pl:'CAMISETAS'},
+            {e:'👗', p:'VESTIDO', s:'VES-TI-DO', a:'EL', pl:'VESTIDOS'},
+            {e:'🥄', p:'CUCHARA', s:'CU-CHA-RA', a:'LA', pl:'CUCHARAS'},
+            {e:'🥤', p:'VASO', s:'VA-SO', a:'EL', pl:'VASOS'},
+            {e:'🚪', p:'PUERTA', s:'PUER-TA', a:'LA', pl:'PUERTAS'},
+            {e:'🛋️', p:'SOFÁ', s:'SO-FÁ', a:'EL', pl:'SOFÁS'},
+            {e:'🧹', p:'ESCOBA', s:'ES-CO-BA', a:'LA', pl:'ESCOBAS'},
+            {e:'👁️', p:'OJO', s:'O-JO', a:'EL', pl:'OJOS'},
+            {e:'👂', p:'OREJA', s:'O-RE-JA', a:'LA', pl:'OREJAS'},
+            {e:'👄', p:'BOCA', s:'BO-CA', a:'LA', pl:'BOCAS'},
+            {e:'🧸', p:'PELUCHE', s:'PE-LU-CHE', a:'EL', pl:'PELUCHES'}
+        ];
+
+        const frasesOrdenar = [
+            "EL GATO BEBE LECHE", "MI MAMÁ ME QUIERE", "LA VACA COME HIERBA",
+            "YO JUEGO CON MI PELOTA", "LA LUNA SALE DE NOCHE", "ME GUSTA LEER CUENTOS",
+            "EL PEZ NADA EN EL AGUA", "MI CASA ES GRANDE", "LA RANA SALTA",
+            "HOY HACE MUCHO FRÍO", "EL PÁJARO VUELA ALTO", "PAPÁ LEE UN LIBRO",
+            "LA ABEJA HACE MIEL", "VOY AL COLE EN BICI", "EL SOL ES AMARILLO",
+            "MI PERRO SE LLAMA TOBY", "LA NIÑA COME UNA PERA", "EL TREN VA MUY RÁPIDO",
+            "MI HERMANA JUEGA EN EL PARQUE", "EL NIÑO COME UNA MANZANA", "LA MAESTRA LEE UN CUENTO",
+            "HOY VAMOS A LA PLAYA", "EL PERRO CORRE POR EL JARDÍN", "LA TORTUGA ANDA DESPACIO",
+            "ME GUSTA EL HELADO DE FRESA", "MI ABUELA HACE TARTAS RICAS", "EL AVIÓN VUELA POR EL CIELO",
+            "LOS PECES VIVEN EN EL MAR", "EN INVIERNO HACE FRÍO", "MI AMIGO TIENE UNA BICI NUEVA",
+            "EL BEBÉ DUERME EN LA CUNA", "LA FLOR HUELE MUY BIEN", "MAÑANA TENGO CLASE DE MÚSICA",
+            "LA LLUVIA MOJA LA CALLE", "EL LEÓN VIVE EN LA SELVA", "YO PINTO UN DIBUJO BONITO",
+            "EL CONEJO COME ZANAHORIAS", "NOS VAMOS DE VIAJE EN COCHE", "LA LUNA Y LAS ESTRELLAS BRILLAN",
+            "ME LAVO LOS DIENTES CADA DÍA"
+        ];
+
+        // La primera opción (o[0]) es la correcta; luego se barajan.
+        const lecturasCortas = [
+            {t:"🐱 Lola tiene un gato. El gato es blanco y se llama Copo.", q:"¿De qué color es el gato?", o:["Blanco", "Negro", "Marrón"]},
+            {t:"⚽ Pablo juega en el parque con una pelota roja.", q:"¿Con qué juega Pablo?", o:["Con una pelota", "Con un coche", "Con una muñeca"]},
+            {t:"🌧️ Hoy llueve mucho. Ana coge su paraguas amarillo.", q:"¿Qué coge Ana?", o:["Un paraguas", "Un gorro", "Una mochila"]},
+            {t:"🐸 La rana vive en el estanque. Le gusta saltar y comer moscas.", q:"¿Qué come la rana?", o:["Moscas", "Pan", "Queso"]},
+            {t:"🎂 Hoy es el cumpleaños de Hugo. Cumple seis años y tiene una tarta de chocolate.", q:"¿Cuántos años cumple Hugo?", o:["Seis", "Cuatro", "Diez"]},
+            {t:"🐶 El perro de Mario se llama Toby. Toby duerme en una caseta.", q:"¿Dónde duerme Toby?", o:["En una caseta", "En la cama", "En el coche"]},
+            {t:"🍎 En el recreo, Lucía come una manzana verde.", q:"¿Qué come Lucía?", o:["Una manzana", "Un plátano", "Una pera"]},
+            {t:"🚂 El tren sale por la mañana. Va a la playa con muchos niños.", q:"¿A dónde va el tren?", o:["A la playa", "Al bosque", "A la montaña"]},
+            {t:"🐝 La abeja vuela de flor en flor. Hace una miel muy dulce.", q:"¿Qué hace la abeja?", o:["Miel", "Leche", "Zumo"]},
+            {t:"⛄ En invierno hace frío. Daniel hace un muñeco de nieve con su hermana.", q:"¿Con quién hace Daniel el muñeco?", o:["Con su hermana", "Con su abuelo", "Con su perro"]},
+            {t:"🌙 Por la noche sale la luna. Sofía mira las estrellas por la ventana.", q:"¿Qué mira Sofía?", o:["Las estrellas", "El sol", "La tele"]},
+            {t:"🐢 La tortuga anda muy despacio. El conejo corre muy rápido.", q:"¿Quién corre rápido?", o:["El conejo", "La tortuga", "El caracol"]},
+            {t:"🏖️ En verano, Alba va a la playa. Hace un castillo de arena.", q:"¿Qué hace Alba en la playa?", o:["Un castillo de arena", "Un muñeco de nieve", "Un dibujo"]},
+            {t:"🍕 Los sábados, David y su papá hacen pizza en casa.", q:"¿Qué hacen los sábados?", o:["Pizza", "Una tarta", "Galletas"]},
+            {t:"🦁 En el zoo hay un león muy grande. Tiene mucho pelo en la cabeza.", q:"¿Dónde está el león?", o:["En el zoo", "En la casa", "En el cole"]},
+            {t:"🎈 Martina tiene tres globos: uno rojo, uno azul y uno verde.", q:"¿Cuántos globos tiene Martina?", o:["Tres", "Dos", "Cinco"]},
+            {t:"🐴 Nico va al campo con su abuelo. Allí hay un caballo marrón.", q:"¿De qué color es el caballo?", o:["Marrón", "Blanco", "Negro"]},
+            {t:"🍪 Carla hace galletas con su mamá. Las galletas tienen chocolate.", q:"¿Qué tienen las galletas?", o:["Chocolate", "Fresa", "Queso"]},
+            {t:"⚽ En el cole, Pablo tiene un amigo que se llama Iker. Juegan al fútbol en el patio.", q:"¿A qué juegan Pablo e Iker?", o:["Al fútbol", "Al escondite", "A las cartas"]},
+            {t:"🐧 El pingüino vive en el hielo. Nada muy bien y come peces.", q:"¿Qué come el pingüino?", o:["Peces", "Hierba", "Pan"]},
+            {t:"🌈 Después de la lluvia sale el arcoíris. Tiene muchos colores.", q:"¿Cuándo sale el arcoíris?", o:["Después de la lluvia", "De noche", "En la playa"]},
+            {t:"🚌 Julia va al cole en autobús. El autobús es amarillo.", q:"¿Cómo va Julia al cole?", o:["En autobús", "En coche", "En bici"]},
+            {t:"🛁 Antes de dormir, Leo se lava los dientes y se pone el pijama.", q:"¿Qué se pone Leo?", o:["El pijama", "El abrigo", "Las botas"]},
+            {t:"🍓 Mi abuela planta fresas en el huerto. Las fresas son rojas y dulces.", q:"¿Qué planta la abuela?", o:["Fresas", "Patatas", "Flores"]},
+            {t:"🐘 El elefante es el animal más grande. Tiene una trompa muy larga.", q:"¿Qué tiene muy larga el elefante?", o:["La trompa", "La cola", "Las orejas"]},
+            {t:"🎨 Hoy en clase pintamos con colores. Yo pinto un sol amarillo.", q:"¿Qué pinto yo?", o:["Un sol", "Una casa", "Un árbol"]},
+            {t:"🐟 Marta tiene un pez en una pecera. El pez se llama Nemo.", q:"¿Cómo se llama el pez?", o:["Nemo", "Toby", "Copo"]},
+            {t:"🌻 En mi jardín hay girasoles. Son muy altos y amarillos.", q:"¿De qué color son los girasoles?", o:["Amarillos", "Rojos", "Azules"]},
+            {t:"🎒 Todas las mañanas, Hugo coge su mochila y va al cole con su mamá.", q:"¿Con quién va Hugo al cole?", o:["Con su mamá", "Con su abuelo", "Con su perro"]},
+            {t:"🦆 Los patitos siguen a su mamá pata. Van al río a nadar.", q:"¿A dónde van los patitos?", o:["Al río", "Al cole", "Al parque"]},
+            {t:"⛺ En verano, Sara y su familia van de camping. Duermen en una tienda de campaña.", q:"¿Dónde duermen?", o:["En una tienda de campaña", "En un hotel", "En un barco"]},
+            {t:"🍮 Hoy cenamos sopa y de postre hay flan.", q:"¿Qué hay de postre?", o:["Flan", "Helado", "Fruta"]},
+            {t:"🎵 La clase de música es los martes. Aprendemos a tocar la flauta.", q:"¿Qué aprendemos a tocar?", o:["La flauta", "El piano", "El tambor"]}
+        ];
+
+        let tipoLectura = 'quees';
+        let ultimoTipoMezcla = null;
+        let estrellasLectura = 0;
+        let bloqueoLectura = false;
+        let idEjercicioLectura = 0;
+        let ultimoElegidoLectura = null;
+        let unePares = [];
+        let uneSel = null;
+        const coloresUne = ['#e91e63', '#2196f3', '#4caf50', '#ff9800'];
+
+        function azarDe(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function azarSinRepetir(arr) {
+            let x;
+            do { x = azarDe(arr); } while (arr.length > 1 && x === ultimoElegidoLectura);
+            ultimoElegidoLectura = x;
+            return x;
+        }
+        function barajar(arr) {
+            let a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+        function crearEl(tag, clase, texto) {
+            const el = document.createElement(tag);
+            if (clase) el.className = clase;
+            if (texto !== undefined) el.textContent = texto;
+            return el;
+        }
+
+        function cambiarTipoLectura(tipo) {
+            tipoLectura = tipo;
+            document.querySelectorAll('.lect-tab').forEach(b => b.classList.toggle('activo', b.dataset.tipo === tipo));
+            nuevoEjercicioLectura();
+        }
+
+        function mensajeLectura(texto, error) {
+            const msg = document.getElementById('mensaje-lectura');
+            msg.textContent = texto;
+            msg.classList.toggle('mensaje-error', !!error);
+            if (error) { msg.style.animation = 'none'; msg.offsetHeight; msg.style.animation = null; }
+        }
+
+        function aciertoLectura(esperaLarga) {
+            bloqueoLectura = true;
+            estrellasLectura++;
+            document.getElementById('lect-estrellas').textContent = estrellasLectura;
+            let texto = '¡MUY BIEN! 🎉';
+            if (estrellasLectura % 10 === 0) {
+                document.getElementById('lect-trofeos').textContent += '🏆';
+                texto = '¡GENIAL! ¡Has ganado un trofeo! 🏆';
+            }
+            mensajeLectura(texto, false);
+            const id = idEjercicioLectura;
+            setTimeout(() => { if (id === idEjercicioLectura) nuevoEjercicioLectura(); }, esperaLarga ? 2300 : 1400);
+        }
+
+        function falloLectura() { mensajeLectura('¡Casi! Inténtalo otra vez 💪', true); }
+
+        function nuevoEjercicioLectura() {
+            idEjercicioLectura++;
+            bloqueoLectura = false;
+            mensajeLectura('', false);
+            const zona = document.getElementById('lect-zona');
+            zona.innerHTML = '';
+            let tipo = tipoLectura;
+            if (tipo === 'mezcla') {
+                const claves = Object.keys(ejerciciosLectura);
+                do { tipo = azarDe(claves); } while (tipo === ultimoTipoMezcla && claves.length > 1);
+                ultimoTipoMezcla = tipo;
+            }
+            ejerciciosLectura[tipo](zona);
+        }
+
+        // Botones de respuesta. alAcertar se ejecuta antes de pasar al siguiente.
+        function ponerOpciones(zona, opciones, correcta, alAcertar, clase) {
+            const cont = crearEl('div', 'lect-opciones');
+            opciones.forEach(op => {
+                const b = crearEl('button', 'lect-op' + (clase ? ' ' + clase : ''), op);
+                b.addEventListener('click', () => {
+                    if (bloqueoLectura) return;
+                    if (op === correcta) {
+                        b.classList.add('ok');
+                        if (alAcertar) alAcertar();
+                        aciertoLectura(!!alAcertar);
+                    } else {
+                        b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal');
+                        falloLectura();
+                    }
+                });
+                cont.appendChild(b);
+            });
+            zona.appendChild(cont);
+        }
+
+        // 1. ¿Qué es? (dibujo -> palabra)
+        function ejQueEs(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué es este dibujo?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const otros = barajar(vocabLectura.filter(x => x !== v)).slice(0, 2).map(x => x.p);
+            ponerOpciones(zona, barajar([v.p, ...otros]), v.p);
+        }
+
+        // 2. Falta una letra
+        function ejFaltaLetra(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            const posibles = [...v.p].map((c, i) => /[A-ZÑ]/.test(c) ? i : -1).filter(i => i >= 0);
+            const i = azarDe(posibles);
+            const letra = v.p[i];
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué letra falta?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const palabra = crearEl('div', 'lect-palabra');
+            [...v.p].forEach((c, j) => palabra.appendChild(crearEl('span', j === i ? 'hueco' : '', j === i ? '?' : c)));
+            zona.appendChild(palabra);
+            const pool = [...'AEIOUBCDFGLMNPRST'].filter(c => c !== letra);
+            ponerOpciones(zona, barajar([letra, ...barajar(pool).slice(0, 2)]), letra, () => {
+                const h = palabra.querySelector('.hueco');
+                h.textContent = letra;
+                h.classList.add('relleno');
+            });
+        }
+
+        // 3. Une palabras con dibujos
+        function ejUne(zona) {
+            unePares = [];
+            uneSel = null;
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Une cada palabra con su dibujo 🔗'));
+            const cont = crearEl('div', 'une-zona');
+            cont.id = 'une-zona';
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.id = 'une-lineas';
+            const izq = crearEl('div', 'une-col');
+            const der = crearEl('div', 'une-col');
+            const items = barajar(vocabLectura).slice(0, 4);
+            items.forEach(v => izq.appendChild(crearItemUne(v.p, v.p, 'palabra')));
+            barajar(items).forEach(v => der.appendChild(crearItemUne(v.e, v.p, 'dibujo')));
+            cont.append(svg, izq, der);
+            zona.appendChild(cont);
+        }
+
+        function crearItemUne(texto, id, lado) {
+            const b = crearEl('button', 'une-item une-' + lado, texto);
+            b.dataset.id = id;
+            b.dataset.lado = lado;
+            b.addEventListener('click', () => pulsarUne(b));
+            return b;
+        }
+
+        function pulsarUne(b) {
+            if (bloqueoLectura || b.classList.contains('hecho')) return;
+            if (!uneSel || uneSel.dataset.lado === b.dataset.lado) {
+                if (uneSel) uneSel.classList.remove('sel');
+                uneSel = b;
+                b.classList.add('sel');
+                return;
+            }
+            const a = uneSel;
+            uneSel = null;
+            a.classList.remove('sel');
+            if (a.dataset.id === b.dataset.id) {
+                const color = coloresUne[unePares.length];
+                const palabra = a.dataset.lado === 'palabra' ? a : b;
+                const dibujo = palabra === a ? b : a;
+                [a, b].forEach(x => { x.classList.add('hecho'); x.style.borderColor = color; });
+                unePares.push({ palabra, dibujo, color });
+                dibujarLineasUne();
+                if (unePares.length === 4) aciertoLectura(true);
+                else mensajeLectura('¡Bien! Sigue así 👍', false);
+            } else {
+                [a, b].forEach(x => { x.classList.remove('mal'); void x.offsetWidth; x.classList.add('mal'); });
+                falloLectura();
+            }
+        }
+
+        function dibujarLineasUne() {
+            const cont = document.getElementById('une-zona');
+            const svg = document.getElementById('une-lineas');
+            if (!cont || !svg) return;
+            const r = cont.getBoundingClientRect();
+            svg.innerHTML = '';
+            unePares.forEach(par => {
+                const p = par.palabra.getBoundingClientRect();
+                const d = par.dibujo.getBoundingClientRect();
+                const linea = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                linea.setAttribute('x1', p.right - r.left);
+                linea.setAttribute('y1', p.top + p.height / 2 - r.top);
+                linea.setAttribute('x2', d.left - r.left);
+                linea.setAttribute('y2', d.top + d.height / 2 - r.top);
+                linea.setAttribute('stroke', par.color);
+                linea.setAttribute('stroke-width', '5');
+                linea.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(linea);
+            });
+        }
+        window.addEventListener('resize', dibujarLineasUne);
+
+        // 4. Escribe lo que ves (con el teclado)
+        function ejEscribe(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Escribe con el teclado lo que ves ⌨️'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const letras = [...v.p];
+            const pista = crearEl('div', 'lect-pista', letras.map(() => '_').join(' '));
+            zona.appendChild(pista);
+            const input = crearEl('input');
+            input.type = 'text';
+            input.id = 'lect-input';
+            input.autocomplete = 'off';
+            input.placeholder = 'Escribe aquí';
+            zona.appendChild(input);
+            zona.appendChild(crearEl('br'));
+            let letrasPista = 0;
+            const btn = crearEl('button', 'accion-btn azul', '💡 Pista');
+            btn.addEventListener('click', () => {
+                letrasPista = Math.min(letrasPista + 1, letras.length);
+                pista.textContent = letras.map((c, i) => i < letrasPista ? c : '_').join(' ');
+                input.focus();
+            });
+            zona.appendChild(btn);
+            input.addEventListener('input', () => {
+                if (bloqueoLectura) return;
+                const escrito = quitarTildes(input.value.toUpperCase().trim());
+                const objetivo = quitarTildes(v.p);
+                if (escrito === objetivo) {
+                    pista.textContent = letras.join(' ');
+                    aciertoLectura();
+                } else if (objetivo.startsWith(escrito)) {
+                    mensajeLectura('', false);
+                } else {
+                    falloLectura();
+                }
+            });
+            setTimeout(() => input.focus(), 50);
+        }
+
+        // 5. Sílabas
+        function ejSilabas(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            const trozos = v.s.split('-');
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Cuántas sílabas tiene? Da una palmada por cada trozo 👏'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const pal = crearEl('div', 'lect-palabra', v.p);
+            zona.appendChild(pal);
+            ponerOpciones(zona, ['1', '2', '3', '4'], String(trozos.length), () => {
+                pal.textContent = trozos.join(' - ') + '  ' + '👏'.repeat(trozos.length);
+            });
+        }
+
+        // 6. ¿El o La?
+        function ejElLa(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Se dice EL o LA?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const pal = crearEl('div', 'lect-palabra');
+            const h = crearEl('span', 'hueco', '?');
+            pal.append(h, ' ' + v.p);
+            zona.appendChild(pal);
+            ponerOpciones(zona, ['EL', 'LA'], v.a, () => { h.textContent = v.a; h.classList.add('relleno'); });
+        }
+
+        // 7. Uno o muchos (singular / plural)
+        function ejPlural(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            const muchos = Math.random() < 0.5;
+            const singular = v.a + ' ' + v.p;
+            const plural = (v.a === 'EL' ? 'LOS' : 'LAS') + ' ' + v.pl;
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Hay uno o muchos? Elige la palabra correcta'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', muchos ? v.e + v.e + v.e : v.e));
+            ponerOpciones(zona, barajar([singular, plural]), muchos ? plural : singular);
+        }
+
+        // 8. Ordena la frase
+        function ejOrdena(zona) {
+            const frase = azarSinRepetir(frasesOrdenar);
+            const palabras = frase.split(' ');
+            let mezcla;
+            do { mezcla = barajar(palabras); } while (mezcla.join(' ') === frase);
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Ordena las palabras para formar la frase 🧩'));
+            const construida = crearEl('div', 'frase-construida');
+            zona.appendChild(construida);
+            const cont = crearEl('div', 'lect-opciones');
+            zona.appendChild(cont);
+            let elegidas = [];
+            const botones = mezcla.map(w => {
+                const b = crearEl('button', 'lect-op', w);
+                b.addEventListener('click', () => {
+                    if (bloqueoLectura || b.disabled) return;
+                    b.disabled = true;
+                    b.classList.add('usada');
+                    elegidas.push(w);
+                    construida.textContent = elegidas.join(' ');
+                    if (elegidas.length === palabras.length) {
+                        if (elegidas.join(' ') === frase) {
+                            construida.classList.add('ok');
+                            aciertoLectura(true);
+                        } else {
+                            falloLectura();
+                            setTimeout(reiniciar, 900);
+                        }
+                    }
+                });
+                cont.appendChild(b);
+                return b;
+            });
+            function reiniciar() {
+                elegidas = [];
+                construida.textContent = '';
+                botones.forEach(b => { b.disabled = false; b.classList.remove('usada'); });
+            }
+            const borrar = crearEl('button', 'accion-btn', '↩️ Empezar otra vez');
+            borrar.addEventListener('click', () => { if (!bloqueoLectura) reiniciar(); });
+            zona.appendChild(borrar);
+        }
+
+        // 9. Lee y responde (comprensión lectora)
+        function ejLee(zona) {
+            const l = azarSinRepetir(lecturasCortas);
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Lee y responde 📚'));
+            zona.appendChild(crearEl('div', 'lect-texto', l.t));
+            zona.appendChild(crearEl('p', 'lect-pregunta', l.q));
+            ponerOpciones(zona, barajar(l.o), l.o[0], () => {});
+        }
+
+        // ===== EJERCICIOS NUEVOS =====
+
+        // Frase con un hueco "___" que se rellena al acertar
+        function fraseConHueco(f) {
+            const div = crearEl('div', 'lect-frase');
+            const partes = f.split('___');
+            const hueco = crearEl('span', 'hueco', '?');
+            div.append(partes[0], hueco, partes[1] || '');
+            return { div, hueco };
+        }
+        function rellenarHueco(h, texto) { h.textContent = texto; h.classList.add('relleno'); }
+
+        // 10. ¿Con qué letra empieza?
+        function ejInicial(zona) {
+            const v = azarSinRepetir(vocabLectura.filter(x => !/^(LL|CH)/.test(x.p)));
+            const letra = quitarTildes(v.p[0]);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Con qué letra empieza?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const pal = crearEl('div', 'lect-palabra', ' ');
+            zona.appendChild(pal);
+            const pool = [...'ABCDEFGHIJLMNOPRSTUVZ'].filter(c => c !== letra);
+            ponerOpciones(zona, barajar([letra, ...barajar(pool).slice(0, 2)]), letra, () => { pal.textContent = v.p; }, 'grande');
+        }
+
+        // 11. Falta una sílaba
+        function ejSilabaFalta(zona) {
+            const v = azarSinRepetir(vocabLectura.filter(x => x.s.includes('-')));
+            const trozos = v.s.split('-');
+            const i = Math.floor(Math.random() * trozos.length);
+            const correcta = trozos[i];
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué sílaba falta?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const pal = crearEl('div', 'lect-palabra');
+            trozos.forEach((t, j) => {
+                if (j > 0) pal.append('-');
+                pal.appendChild(crearEl('span', j === i ? 'hueco' : '', j === i ? '?' : t));
+            });
+            zona.appendChild(pal);
+            const todas = [...new Set(vocabLectura.flatMap(x => x.s.split('-')))]
+                .filter(t => t.length > 1 && t !== correcta && t[0] !== correcta[0]);
+            ponerOpciones(zona, barajar([correcta, ...barajar(todas).slice(0, 2)]), correcta, () => {
+                rellenarHueco(pal.querySelector('.hueco'), correcta);
+            });
+        }
+
+        // 12. ¿Un o Una?
+        function ejUnUna(zona) {
+            const v = azarSinRepetir(vocabLectura);
+            const art = v.a === 'EL' ? 'UN' : 'UNA';
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Se dice UN o UNA?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', v.e));
+            const pal = crearEl('div', 'lect-palabra');
+            const h = crearEl('span', 'hueco', '?');
+            pal.append(h, ' ' + v.p);
+            zona.appendChild(pal);
+            ponerOpciones(zona, ['UN', 'UNA'], art, () => rellenarHueco(h, art));
+        }
+
+        // 13. Mayúsculas y punto
+        const nombresMayus = ['Lucía', 'Hugo', 'Alberto', 'David', 'Sofía', 'Martina', 'Pablo', 'Julia', 'Mario', 'Carla', 'Daniel', 'Alba', 'Leo', 'Sara', 'Iker', 'Emma', 'Nico', 'Paula'];
+        const accionesMayus = ['juega en el parque.', 'come una manzana.', 'va al cole.', 'tiene un perro.', 'lee un cuento.', 'pinta un dibujo.', 'canta una canción.', 'corre muy rápido.', 'duerme en su cama.', 'ayuda a su mamá.'];
+        function ejMayus(zona) {
+            const n = azarDe(nombresMayus);
+            const a = azarDe(accionesMayus);
+            const bien = n + ' ' + a;
+            const sinMayus = n.toLowerCase() + ' ' + a;
+            const sinPunto = n + ' ' + a.slice(0, -1);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué frase está bien escrita? ✍️'));
+            zona.appendChild(crearEl('p', '', 'Empieza con mayúscula y acaba con punto.'));
+            ponerOpciones(zona, barajar([bien, sinMayus, sinPunto]), bien, () => {});
+        }
+
+        // 14. Mayúscula y minúscula
+        function ejMayMinus(zona) {
+            const letras = [...'ABCDEFGHIJKLMNÑOPQRSTUVXYZ'];
+            const L = azarSinRepetir(letras);
+            const confundibles = { B: 'd', D: 'b', P: 'q', Q: 'p', M: 'n', N: 'm', U: 'n', V: 'u' };
+            const min = L.toLowerCase();
+            let malas = [];
+            if (confundibles[L]) malas.push(confundibles[L]);
+            barajar(letras.map(c => c.toLowerCase()).filter(c => c !== min && !malas.includes(c))).forEach(c => { if (malas.length < 2) malas.push(c); });
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Busca la letra pequeña de esta letra grande'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', L));
+            ponerOpciones(zona, barajar([min, ...malas]), min, null, 'grande');
+        }
+
+        // 15. ¿Qué hace?
+        const accionesLectura = [
+            {e:'🏃', v:'CORRE'}, {e:'😴', v:'DUERME'}, {e:'🍽️', v:'COME'}, {e:'📖', v:'LEE'}, {e:'🏊', v:'NADA'},
+            {e:'💃', v:'BAILA'}, {e:'🎤', v:'CANTA'}, {e:'✏️', v:'ESCRIBE'}, {e:'🎨', v:'PINTA'}, {e:'😂', v:'RÍE'},
+            {e:'😭', v:'LLORA'}, {e:'🚶', v:'ANDA'}, {e:'🦘', v:'SALTA'}, {e:'⚽', v:'JUEGA'}, {e:'🥤', v:'BEBE'}
+        ];
+        function ejAccion(zona) {
+            const a = azarSinRepetir(accionesLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué hace? (es una acción)'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', a.e));
+            const otros = barajar(accionesLectura.filter(x => x !== a)).slice(0, 2).map(x => x.v);
+            ponerOpciones(zona, barajar([a.v, ...otros]), a.v);
+        }
+
+        // 16. Contrarios
+        const opuestosLectura = [
+            {p:'GRANDE', o:'PEQUEÑO', n:['REDONDO','DULCE']}, {p:'ALTO', o:'BAJO', n:['AZUL','LENTO']},
+            {p:'DÍA', o:'NOCHE', n:['PAN','MESA']}, {p:'ARRIBA', o:'ABAJO', n:['CERCA','DULCE']},
+            {p:'ABIERTO', o:'CERRADO', n:['LLENO','RÁPIDO']}, {p:'LLENO', o:'VACÍO', n:['RÁPIDO','ROJO']},
+            {p:'FRÍO', o:'CALIENTE', n:['GRANDE','SUCIO']}, {p:'RÁPIDO', o:'LENTO', n:['FRÍO','ALTO']},
+            {p:'LIMPIO', o:'SUCIO', n:['DULCE','LARGO']}, {p:'TRISTE', o:'ALEGRE', n:['LARGO','DURO']},
+            {p:'NUEVO', o:'VIEJO', n:['BAJO','AZUL']}, {p:'DENTRO', o:'FUERA', n:['LENTO','SECO']},
+            {p:'LARGO', o:'CORTO', n:['FRÍO','VACÍO']}, {p:'DURO', o:'BLANDO', n:['ALEGRE','CERCA']},
+            {p:'SECO', o:'MOJADO', n:['TRISTE','NUEVO']}, {p:'CERCA', o:'LEJOS', n:['DULCE','LISTO']},
+            {p:'MUCHO', o:'POCO', n:['SUCIO','ARRIBA']}, {p:'BONITO', o:'FEO', n:['PEQUEÑO','FRÍO']},
+            {p:'GORDO', o:'FLACO', n:['ALEGRE','LEJOS']}, {p:'ENCENDIDO', o:'APAGADO', n:['MUCHO','DURO']},
+            {p:'SUBIR', o:'BAJAR', n:['COMER','CORRER']}, {p:'ABRIR', o:'CERRAR', n:['LEER','DAR']},
+            {p:'REÍR', o:'LLORAR', n:['SALTAR','COMER']}
+        ];
+        function ejOpuestos(zona) {
+            const o = azarSinRepetir(opuestosLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Cuál es el contrario?'));
+            const pal = crearEl('div', 'lect-palabra', o.p);
+            zona.appendChild(pal);
+            ponerOpciones(zona, barajar([o.o, ...o.n]), o.o, () => { pal.textContent = o.p + ' ↔ ' + o.o; });
+        }
+
+        // 17. Completa la frase
+        const completasLectura = [
+            {f:'EL PÁJARO ___ EN EL CIELO', c:'VUELA', n:['LADRA','CORRE']},
+            {f:'LA VACA DA ___', c:'LECHE', n:['ZAPATOS','FLORES']},
+            {f:'YO ME PONGO LOS ___ EN LOS PIES', c:'ZAPATOS', n:['GUANTES','SOMBREROS']},
+            {f:'CUANDO LLUEVE USO EL ___', c:'PARAGUAS', n:['HELADO','PEINE']},
+            {f:'EL SOL SALE DE DÍA Y LA LUNA DE ___', c:'NOCHE', n:['COMIDA','PLAYA']},
+            {f:'ME LAVO LAS MANOS CON AGUA Y ___', c:'JABÓN', n:['PAN','LIBRO']},
+            {f:'LOS PECES VIVEN EN EL ___', c:'AGUA', n:['ÁRBOL','NIDO']},
+            {f:'PARA LEER USO UN ___', c:'LIBRO', n:['PLATO','COCHE']},
+            {f:'EN EL COLE ESCRIBO CON UN ___', c:'LÁPIZ', n:['TENEDOR','PEINE']},
+            {f:'EL BEBÉ DUERME EN LA ___', c:'CUNA', n:['MESA','PUERTA']},
+            {f:'POR LA MAÑANA TOMO EL ___', c:'DESAYUNO', n:['PIJAMA','CUBO']},
+            {f:'EL COCHE TIENE CUATRO ___', c:'RUEDAS', n:['ALAS','MANOS']},
+            {f:'LAS ABEJAS HACEN ___', c:'MIEL', n:['SOPA','ZUMO']},
+            {f:'EN VERANO HACE MUCHO ___', c:'CALOR', n:['FRÍO','LIBRO']},
+            {f:'EL ELEFANTE ES MUY ___', c:'GRANDE', n:['PEQUEÑO','ROJO']},
+            {f:'MI MAMÁ ME DA UN ___ DE BUENAS NOCHES', c:'BESO', n:['COCHE','PERRO']},
+            {f:'PARA CORTAR EL PAPEL USO LAS ___', c:'TIJERAS', n:['CUCHARAS','LLAVES']},
+            {f:'EL BARCO VA POR EL ___', c:'MAR', n:['CIELO','ÁRBOL']},
+            {f:'EL AVIÓN VUELA POR EL ___', c:'CIELO', n:['SUELO','RÍO']},
+            {f:'CUANDO TENGO SED BEBO ___', c:'AGUA', n:['PAN','ARENA']},
+            {f:'CUANDO TENGO SUEÑO ME VOY A ___', c:'DORMIR', n:['CORRER','LEER']},
+            {f:'LA LLUVIA CAE DE LAS ___', c:'NUBES', n:['FLORES','MESAS']},
+            {f:'EN LA PISCINA ME GUSTA ___', c:'NADAR', n:['VOLAR','LEER']},
+            {f:'AL JUGAR AL FÚTBOL PATEAMOS LA ___', c:'PELOTA', n:['SOPA','CAMA']},
+            {f:'ME SIENTO EN LA ___ PARA COMER', c:'SILLA', n:['NUBE','LUNA']},
+            {f:'LOS PÁJAROS HACEN SU ___ EN LOS ÁRBOLES', c:'NIDO', n:['COCHE','PLATO']},
+            {f:'EL HELADO ESTÁ MUY ___', c:'FRÍO', n:['CALIENTE','LARGO']},
+            {f:'LA JIRAFA TIENE EL ___ MUY LARGO', c:'CUELLO', n:['COCHE','PLATO']},
+            {f:'MI HERMANO Y YO SOMOS ___', c:'HERMANOS', n:['COCHES','LIBROS']},
+            {f:'EL PERRO LADRA Y EL GATO ___', c:'MAÚLLA', n:['VUELA','NADA']}
+        ];
+        function ejCompleta(zona) {
+            const it = azarSinRepetir(completasLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', 'Completa la frase ✏️'));
+            const { div, hueco } = fraseConHueco(it.f);
+            zona.appendChild(div);
+            ponerOpciones(zona, barajar([it.c, ...it.n]), it.c, () => rellenarHueco(hueco, it.c));
+        }
+
+        // 18. Cuenta las palabras
+        function ejCuenta(zona) {
+            const frase = azarSinRepetir(frasesOrdenar);
+            const palabras = frase.split(' ');
+            const n = palabras.length;
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Cuántas palabras tiene la frase?'));
+            const f = crearEl('div', 'lect-frase', frase + '.');
+            zona.appendChild(f);
+            const cand = [n - 1, n + 1, n + 2, n - 2].filter(x => x >= 1);
+            const malas = barajar(cand).slice(0, 2).map(String);
+            ponerOpciones(zona, barajar([String(n), ...malas]), String(n), () => {
+                f.textContent = palabras.join('  |  ');
+            }, 'grande');
+        }
+
+        // 19. Verdadero o falso
+        const vfLectura = [
+            {e:'🐱', f:'EL GATO MAÚLLA', v:true}, {e:'🐶', f:'EL PERRO LADRA', v:true}, {e:'🐟', f:'EL PEZ VUELA', v:false},
+            {e:'🐸', f:'LA RANA SALTA', v:true}, {e:'☀️', f:'EL SOL ES FRÍO', v:false}, {e:'🍌', f:'EL PLÁTANO ES AMARILLO', v:true},
+            {e:'🐮', f:'LA VACA DA LECHE', v:true}, {e:'🚗', f:'EL COCHE TIENE ALAS', v:false}, {e:'🌙', f:'LA LUNA SALE DE NOCHE', v:true},
+            {e:'🐘', f:'EL ELEFANTE ES PEQUEÑO', v:false}, {e:'🍎', f:'LA MANZANA ES UNA FRUTA', v:true}, {e:'🐦', f:'EL PÁJARO TIENE ALAS', v:true},
+            {e:'🐢', f:'LA TORTUGA ES MUY RÁPIDA', v:false}, {e:'🧊', f:'EL HIELO ESTÁ CALIENTE', v:false}, {e:'🌳', f:'EL ÁRBOL TIENE HOJAS', v:true},
+            {e:'🐝', f:'LA ABEJA HACE MIEL', v:true}, {e:'✈️', f:'EL AVIÓN VUELA', v:true}, {e:'🎂', f:'LA TARTA ES UNA VERDURA', v:false},
+            {e:'🐷', f:'EL CERDO LADRA', v:false}, {e:'🌧️', f:'CUANDO LLUEVE CAE AGUA', v:true}, {e:'🪑', f:'LA SILLA SIRVE PARA SENTARSE', v:true},
+            {e:'⏰', f:'EL RELOJ NOS DICE LA HORA', v:true}, {e:'🥕', f:'LA ZANAHORIA ES NARANJA', v:true}, {e:'🐧', f:'EL PINGÜINO VIVE EN EL DESIERTO', v:false},
+            {e:'👁️', f:'CON LOS OJOS OÍMOS', v:false}, {e:'👂', f:'CON LAS OREJAS OÍMOS', v:true}
+        ];
+        function ejVF(zona) {
+            const it = azarSinRepetir(vfLectura);
+            const si = '✅ VERDADERO', no = '❌ FALSO';
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Es verdad o mentira?'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', it.e));
+            zona.appendChild(crearEl('div', 'lect-frase', it.f));
+            ponerOpciones(zona, [si, no], it.v ? si : no);
+        }
+
+        // 20. Rimas
+        const rimasLectura = [
+            {e:'🐱', p:'GATO', r:'PATO', n:['LUNA','SOL']}, {e:'🏠', p:'CASA', r:'MASA', n:['PERRO','LUNA']},
+            {e:'🌙', p:'LUNA', r:'CUNA', n:['MESA','LIBRO']}, {e:'🍓', p:'FRESA', r:'MESA', n:['PERRO','CAMA']},
+            {e:'🐑', p:'LANA', r:'RANA', n:['LIBRO','SOL']}, {e:'🥣', p:'SOPA', r:'ROPA', n:['MESA','PEZ']},
+            {e:'☀️', p:'SOL', r:'CARACOL', n:['PERA','MANO']}, {e:'🦁', p:'LEÓN', r:'BALÓN', n:['GATO','CASA']},
+            {e:'🐭', p:'RATÓN', r:'JABÓN', n:['PAN','OSO']}, {e:'⭐', p:'ESTRELLA', r:'BOTELLA', n:['PERRO','CASA']},
+            {e:'🛏️', p:'CAMA', r:'RAMA', n:['SOL','PATO']}, {e:'🍞', p:'PAN', r:'FLAN', n:['LUNA','MESA']},
+            {e:'🐟', p:'PEZ', r:'NUEZ', n:['PERA','LIBRO']}, {e:'💡', p:'LUZ', r:'CRUZ', n:['SOL','CASA']},
+            {e:'🌸', p:'FLOR', r:'COLOR', n:['LUNA','PAN']}, {e:'🚌', p:'AUTOBÚS', r:'ATÚN', n:['GATO','MESA']},
+            {e:'🦋', p:'MARIPOSA', r:'ROSA', n:['LIBRO','PEZ']}, {e:'🐝', p:'ABEJA', r:'OVEJA', n:['GATO','PAN']},
+            {e:'🐿️', p:'ARDILLA', r:'SILLA', n:['LUNA','SOL']}, {e:'🚂', p:'TREN', r:'BIEN', n:['SOPA','PEZ']},
+            {e:'👞', p:'ZAPATO', r:'GATO', n:['LUNA','PAN']}, {e:'🦷', p:'DIENTE', r:'VALIENTE', n:['PERRO','MESA']},
+            {e:'✈️', p:'AVIÓN', r:'CAMIÓN', n:['GATO','SOL']}
+        ];
+        function ejRima(zona) {
+            const r = azarSinRepetir(rimasLectura);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Qué palabra rima? Suena igual al final 🎵'));
+            zona.appendChild(crearEl('div', 'lect-dibujo', r.e));
+            const pal = crearEl('div', 'lect-palabra', r.p);
+            zona.appendChild(pal);
+            ponerOpciones(zona, barajar([r.r, ...r.n]), r.r, () => { pal.textContent = r.p + ' 🎵 ' + r.r; });
+        }
+
+        // 21. El intruso
+        const categoriasIntruso = [
+            {nombre:'un animal', ok:['🐱','🐶','🐴','🐸','🐘','🦁','🐢']},
+            {nombre:'una fruta', ok:['🍎','🍌','🍐','🍇','🍓','🍊']},
+            {nombre:'un transporte', ok:['🚗','🚂','✈️','🚲','⛵','🚌']},
+            {nombre:'una prenda de ropa', ok:['👕','👗','🧦','🧢','👞']},
+            {nombre:'un instrumento de música', ok:['🎸','🥁','🎹','🎺']},
+            {nombre:'algo del cole', ok:['✏️','📕','🎒','✂️','📏']}
+        ];
+        function ejIntruso(zona) {
+            const cat = azarSinRepetir(categoriasIntruso);
+            const otras = categoriasIntruso.filter(c => c !== cat);
+            const intruso = azarDe(azarDe(otras).ok);
+            const buenos = barajar(cat.ok).slice(0, 3);
+            zona.appendChild(crearEl('p', 'lect-pregunta', '¿Cuál NO es ' + cat.nombre + '? 🕵️'));
+            ponerOpciones(zona, barajar([...buenos, intruso]), intruso, null, 'grande');
+        }
+
+        // Todos los ejercicios y el menú de pestañas
+        const ejerciciosLectura = {
+            quees: ejQueEs, letra: ejFaltaLetra, silabaFalta: ejSilabaFalta, inicial: ejInicial, une: ejUne,
+            escribe: ejEscribe, silabas: ejSilabas,
+            ella: ejElLa, ununa: ejUnUna, plural: ejPlural, mayus: ejMayus, mayminus: ejMayMinus,
+            accion: ejAccion, opuestos: ejOpuestos,
+            completa: ejCompleta, ordena: ejOrdena, cuenta: ejCuenta, vf: ejVF, lee: ejLee,
+            rima: ejRima, intruso: ejIntruso
+        };
+
+        const menuLectura = [
+            { titulo: '📝 Palabras y letras', tipos: [
+                ['quees', '🖼️ ¿Qué es?'], ['letra', '🔤 Falta una letra'], ['silabaFalta', '🧱 Falta una sílaba'],
+                ['inicial', '🅰️ ¿Con qué letra empieza?'], ['une', '🔗 Une'], ['escribe', '⌨️ Escribe'], ['silabas', '👏 Cuenta sílabas']] },
+            { titulo: '🔠 Gramática', tipos: [
+                ['ella', 'El o La'], ['ununa', 'Un o Una'], ['plural', '🔢 Uno o muchos'], ['mayus', '✍️ Mayúscula y punto'],
+                ['mayminus', 'Aa Mayúscula y minúscula'], ['accion', '🏃 ¿Qué hace?'], ['opuestos', '↔️ Contrarios']] },
+            { titulo: '📚 Frases y lectura', tipos: [
+                ['completa', '✏️ Completa la frase'], ['ordena', '🧩 Ordena la frase'], ['cuenta', '🔢 Cuenta palabras'],
+                ['vf', '✅ Verdadero o falso'], ['lee', '📚 Lee y responde']] },
+            { titulo: '🎯 Retos', tipos: [['rima', '🎵 Rimas'], ['intruso', '🕵️ El intruso']] }
+        ];
+
+        function construirMenuLectura() {
+            const menu = document.getElementById('lect-menu');
+            const mezcla = crearEl('div', 'lect-tabs');
+            const bm = crearEl('button', 'lect-tab', '🎲 Mezcla de todo');
+            bm.dataset.tipo = 'mezcla';
+            bm.addEventListener('click', () => cambiarTipoLectura('mezcla'));
+            mezcla.appendChild(bm);
+            menu.appendChild(mezcla);
+            menuLectura.forEach(g => {
+                const caja = crearEl('div', 'lect-grupo');
+                caja.appendChild(crearEl('div', 'lect-grupo-titulo', g.titulo));
+                const fila = crearEl('div', 'lect-tabs');
+                g.tipos.forEach(([id, nombre]) => {
+                    const b = crearEl('button', 'lect-tab' + (id === tipoLectura ? ' activo' : ''), nombre);
+                    b.dataset.tipo = id;
+                    b.addEventListener('click', () => cambiarTipoLectura(id));
+                    fila.appendChild(b);
+                });
+                caja.appendChild(fila);
+                menu.appendChild(caja);
+            });
+        }
+
 // Inicializar
         generarPaletas();
+        construirMenuLectura();
+        nuevoEjercicioLectura();
         nuevaPalabra();
         nuevaLetra();
         nuevoNumeroSuelto();
