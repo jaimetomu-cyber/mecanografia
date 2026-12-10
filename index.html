@@ -322,6 +322,28 @@
         .une-item.sel { border-color: #ff9800; background: #fff3e0; transform: scale(1.08); }
         .une-item.hecho { background: #f1f8e9; cursor: default; }
         .une-item.mal { animation: vibrar 0.3s ease; border-color: #c62828; }
+        /* Menú a la izquierda, ejercicio a la derecha */
+        #lectura { max-width: 900px; box-sizing: border-box; padding: 20px 25px; }
+        #lectura h2 { margin: 0 0 8px; text-align: center; }
+        .lect-layout { display: flex; gap: 20px; align-items: flex-start; text-align: left; }
+        .lect-lado {
+            flex: 0 0 200px; box-sizing: border-box;
+            height: min(400px, calc(100vh - 190px)); min-height: 220px; overflow-y: auto;
+            background: #f3e5f5; border-radius: 15px; padding: 8px;
+            scrollbar-width: thin; scrollbar-color: #7e57c2 #f3e5f5;
+        }
+        .lect-lado::-webkit-scrollbar { width: 8px; }
+        .lect-lado::-webkit-scrollbar-thumb { background: #7e57c2; border-radius: 4px; }
+        .lect-lado .lect-tabs { flex-direction: column; flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; }
+        .lect-lado .lect-tab { text-align: left; font-size: 0.85rem; padding: 5px 8px; border-width: 2px; border-radius: 10px; }
+        .lect-lado .lect-grupo-titulo { font-size: 0.8rem; margin: 6px 0 3px; }
+        .lect-lado .lect-grupo { margin-bottom: 10px; }
+        .lect-principal { flex: 1; min-width: 0; text-align: center; }
+        @media (max-width: 800px) {
+            .lect-layout { flex-direction: column; align-items: stretch; }
+            .lect-lado { flex: none; height: 170px; min-height: 0; }
+            .lect-lado .lect-tabs { flex-direction: row; flex-wrap: wrap; }
+        }
         .lect-grupo { margin-bottom: 6px; }
         .lect-grupo-titulo { font-size: 0.9rem; color: #4527a0; font-weight: bold; margin-bottom: 4px; }
         .lect-grupo .lect-tabs { margin-bottom: 6px; }
@@ -394,11 +416,15 @@
     </div>
 
     <div id="lectura" class="seccion">
-        <h2>Lectura y Gramática 📖</h2>
-        <div id="lect-menu"></div>
-        <div class="progreso-texto">⭐ Estrellas: <span id="lect-estrellas">0</span> <span id="lect-trofeos"></span></div>
-        <div id="lect-zona"></div>
-        <div id="mensaje-lectura" class="mensaje-exito"></div>
+        <div class="lect-layout">
+            <div id="lect-menu" class="lect-lado"></div>
+            <div class="lect-principal">
+                <h2>Lectura y Gramática 📖</h2>
+                <div class="progreso-texto">⭐ Estrellas: <span id="lect-estrellas">0</span> <span id="lect-trofeos"></span></div>
+                <div id="lect-zona"></div>
+                <div id="mensaje-lectura" class="mensaje-exito"></div>
+            </div>
+        </div>
     </div>
 
     <div id="dibujo" class="seccion">
